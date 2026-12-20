@@ -17,47 +17,52 @@ Once the tap has been added, available packages can be installed normally with H
 For example:
 
 ```bash
-brew install cursdel
+brew install cursdel           # a command-line tool (formula)
+brew install --cask telecue    # a macOS app (cask)
 ```
 
 You can also install a package directly without manually adding the tap first:
 
 ```bash
-brew install repasscloud/tap/cursdel
+brew install repasscloud/tap/frk
+brew install --cask repasscloud/tap/telecue
 ```
 
 ## Available Packages
 
 ### Formulae
 
-| Package | Command | Description |
-| --- | --- | --- |
-| `cursdel` | `cursdel` | CurseDelete secure file deletion utility |
+Command-line tools, installed with `brew install <package>`.
 
-Additional RePass Cloud command-line applications will be added here as they become available.
+| Package | Command | Description | Requires |
+| --- | --- | --- | --- |
+| [`bigdl`](https://github.com/repasscloud/bigdl) | `bigdl` | Command-line downloader for large files with resumable and multi-part downloads | |
+| [`cursdel`](https://github.com/repasscloud/cursedelete-2) | `cursdel` | Fast, native, cross-platform deletion for files and directory trees | |
+| [`frk`](https://repasscloud.com/products/frk/) | `frk` | Flutter Release Kit: build, deploy and release Flutter apps the same way, from your own machine | macOS 14 Sonoma or later; [Flutter](https://docs.flutter.dev/get-started/install) |
 
 ### Casks
 
-macOS desktop applications may also be distributed through this tap using Homebrew Casks.
+macOS applications, installed with `brew install --cask <application>`.
 
-When available, they can be installed with:
-
-```bash
-brew install --cask <application>
-```
+| Application | App | Description | Requires |
+| --- | --- | --- | --- |
+| [`telecue`](https://github.com/repasscloud/telecue) | TeleCue.app | Native teleprompter with an always-on-top floating prompter window | macOS 14 Sonoma or later |
 
 ## Repository Structure
 
 ```text
 homebrew-tap/
 ├── Formula/
+│   ├── bigdl.rb
 │   ├── cursdel.rb
-│   └── ...
+│   └── frk.rb
 ├── Casks/
-│   └── ...
-├── .github/
-│   └── workflows/
-│       └── ...
+│   └── telecue.rb
+├── bigdl-formula-test.sh      # local smoke test for each package
+├── cursdel-formula-test.sh
+├── frk-formula-test.sh
+├── telecue-cask-test.sh
+├── update-frk-formula.sh      # sets a new frk version and its checksums
 └── README.md
 ```
 
@@ -74,7 +79,7 @@ Formulae are primarily used for command-line applications.
 Example:
 
 ```text
-Formula/cursdel.rb
+Formula/frk.rb
 ```
 
 ### Casks
@@ -86,6 +91,12 @@ Casks/
 ```
 
 Casks are used for macOS applications distributed as application bundles, DMGs, PKGs, or similar desktop application formats.
+
+Example:
+
+```text
+Casks/telecue.rb
+```
 
 ## Updating
 
@@ -100,13 +111,17 @@ brew update
 To upgrade an installed package:
 
 ```bash
-brew upgrade cursdel
+brew upgrade <package>           # e.g. brew upgrade frk
+brew upgrade --cask <application> # e.g. brew upgrade --cask telecue
 ```
+
+To upgrade everything installed from this tap at once, run `brew upgrade`.
 
 To reinstall a package:
 
 ```bash
-brew reinstall cursdel
+brew reinstall <package>
+brew reinstall --cask <application>
 ```
 
 ## Removing a Package
@@ -114,7 +129,7 @@ brew reinstall cursdel
 To uninstall a formula:
 
 ```bash
-brew uninstall cursdel
+brew uninstall <package>         # e.g. brew uninstall bigdl
 ```
 
 To uninstall a cask:
@@ -160,19 +175,22 @@ Homebrew selects the appropriate artifact for the current Mac.
 Installed package information can be viewed with:
 
 ```bash
-brew info cursdel
+brew info <package>              # e.g. brew info cursdel
+brew info --cask <application>   # e.g. brew info --cask telecue
 ```
 
-The installed binary location can be checked with:
+The installed binary location of a command-line tool can be checked with:
 
 ```bash
-which cursdel
+which <command>                  # e.g. which frk
 ```
 
-For applications that expose version information:
+All command-line tools in this tap report their version:
 
 ```bash
+bigdl --version
 cursdel --version
+frk --version
 ```
 
 ## Troubleshooting
@@ -186,14 +204,16 @@ brew update
 Then check the package:
 
 ```bash
-brew info cursdel
+brew info <package>
 ```
 
 If required, reinstall it:
 
 ```bash
-brew reinstall cursdel
+brew reinstall <package>
 ```
+
+`frk` needs Flutter on your `PATH` at run time. If `frk` reports that Flutter is missing, install it with `brew install --cask flutter` or follow the [Flutter install guide](https://docs.flutter.dev/get-started/install).
 
 For tap-related issues:
 
@@ -237,8 +257,8 @@ When publishing a new version:
 Useful checks include:
 
 ```bash
-brew style Formula/cursdel.rb
-brew audit --strict Formula/cursdel.rb
+brew style Formula/<package>.rb
+brew audit --strict Formula/<package>.rb
 ```
 
 For a cask:
@@ -248,19 +268,36 @@ brew style Casks/<application>.rb
 brew audit --cask --strict Casks/<application>.rb
 ```
 
-A local formula can be tested before release with:
+Each package has a smoke-test script at the repository root. It points the tap at your local checkout, runs `brew style`, `brew audit`, install, a version check, `brew test` and uninstall, then restores the tap:
 
 ```bash
-brew install --build-from-source ./Formula/cursdel.rb
+./bigdl-formula-test.sh
+./cursdel-formula-test.sh
+./frk-formula-test.sh
+./telecue-cask-test.sh
 ```
+
+The scripts download the real release artifacts, so run them after the release is published.
+
+### Releasing a new frk version
+
+Once the signed and notarized tarballs are built, run:
+
+```bash
+./update-frk-formula.sh 0.3.0 \
+  path/to/frk-0.3.0-aarch64-apple-darwin.tar.gz \
+  path/to/frk-0.3.0-x86_64-apple-darwin.tar.gz
+```
+
+This sets the version in both download URLs and writes the SHA-256 of each tarball into `Formula/frk.rb`. Upload the same tarballs to the `v0.3.0` GitHub release, then run `./frk-formula-test.sh`.
 
 After publishing, a clean install should also be tested using the tap:
 
 ```bash
-brew uninstall cursdel
+brew uninstall <package>
 brew tap repasscloud/tap
-brew install cursdel
-cursdel --version
+brew install <package>
+<package> --version
 ```
 
 ## Automation
