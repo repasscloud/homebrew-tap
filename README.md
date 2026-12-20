@@ -38,7 +38,7 @@ Command-line tools, installed with `brew install <package>`.
 | --- | --- | --- | --- |
 | [`bigdl`](https://github.com/repasscloud/bigdl) | `bigdl` | Command-line downloader for large files with resumable and multi-part downloads | |
 | [`cursdel`](https://github.com/repasscloud/cursedelete-2) | `cursdel` | Fast, native, cross-platform deletion for files and directory trees | |
-| [`frk`](https://repasscloud.com/products/frk/) | `frk` | Flutter Release Kit: build, deploy and release Flutter apps the same way, from your own machine | macOS 14 Sonoma or later; [Flutter](https://docs.flutter.dev/get-started/install) |
+| [`frk`](https://repasscloud.com/products/frk/) | `frk` | Flutter Release Kit: build, deploy and release Flutter apps the same way, from your own machine | Apple Silicon Mac; macOS 14 Sonoma or later; [Flutter](https://docs.flutter.dev/get-started/install) |
 
 ### Casks
 
@@ -281,15 +281,13 @@ The scripts download the real release artifacts, so run them after the release i
 
 ### Releasing a new frk version
 
-Once the signed and notarized tarballs are built, run:
+frk is published for Apple Silicon (`aarch64`) only. Once the signed and notarized tarball is built, run:
 
 ```bash
-./update-frk-formula.sh 0.3.0 \
-  path/to/frk-0.3.0-aarch64-apple-darwin.tar.gz \
-  path/to/frk-0.3.0-x86_64-apple-darwin.tar.gz
+./update-frk-formula.sh 0.3.0 path/to/frk-0.3.0-aarch64-apple-darwin.tar.gz
 ```
 
-This sets the version in both download URLs and writes the SHA-256 of each tarball into `Formula/frk.rb`. Upload the same tarballs to the `v0.3.0` GitHub release, then run `./frk-formula-test.sh`.
+This sets the version in the download URL and writes the tarball's SHA-256 into `Formula/frk.rb`. Upload the same tarball to the `v0.3.0` GitHub release, then run `./frk-formula-test.sh`.
 
 After publishing, a clean install should also be tested using the tap:
 
