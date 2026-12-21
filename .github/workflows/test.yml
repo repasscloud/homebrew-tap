@@ -21,8 +21,8 @@ concurrency:
 jobs:
   smoke:
     name: smoke (${{ matrix.package }})
-    # Apple Silicon runner: frk is arm64-only.
-    runs-on: macos-14
+    # macos-latest is Apple Silicon, which frk (arm64-only) needs.
+    runs-on: macos-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
