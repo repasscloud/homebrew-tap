@@ -1,0 +1,49 @@
+name: test
+
+# Pushes to dev are what promote.yml acts on. The check runs from a push are
+# attached to dev's commit, so they also satisfy main's required checks on the
+# dev -> main PR, which GITHUB_TOKEN creates and which therefore triggers no
+# workflows of its own.
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: smoke (${{ matrix.package }})
+    # macos-latest is Apple Silicon, which frk (arm64-only) needs.
+    runs-on: macos-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - package: bigdl
+            script: ./bigdl-formula-test.sh
+          - package: cursdel
+            script: ./cursdel-formula-test.sh
+          - package: telecue
+            script: ./telecue-cask-test.sh
+          # frk: add back once Formula/frk.rb has the real v0.3.0 sha256.
+          # - package: frk
+          #   script: ./frk-formula-test.sh
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+      # brew audit --online calls the GitHub API; avoid the anonymous rate limit.
+      HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Run ${{ matrix.script }}
+        run: ${{ matrix.script }}

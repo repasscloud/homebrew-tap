@@ -5,10 +5,13 @@ set -euo pipefail
 CASK="telecue"
 TAP="repasscloud/tap"
 TAP_CASK="${TAP}/${CASK}"
-TAP_REMOTE_URL="git@github.com:repasscloud/homebrew-tap.git"
+TAP_REMOTE_URL="${TAP_REMOTE_URL:-git@github.com:repasscloud/homebrew-tap.git}"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 restore_tap() {
+  # CI runners are thrown away after the job, and have no SSH key for the
+  # remote, so there is nothing to restore there.
+  if [[ "${CI:-}" == "true" ]]; then return 0; fi
   echo "==> restoring $TAP to normal remote"
   brew untap "$TAP" 2>/dev/null || true
   brew tap "$TAP" "$TAP_REMOTE_URL"
@@ -21,6 +24,9 @@ brew untap "$TAP" 2>/dev/null || true
 # flaky/order-dependent for macOS-only (on_macos-only) formulae/casks and can
 # reject perfectly valid definitions with "formula requires at least a URL".
 HOMEBREW_DEVELOPER=1 brew tap --custom-remote "$TAP" "$REPO_ROOT"
+# Homebrew refuses to load formulae and casks from an untrusted tap. Locally
+# you trust it once by hand; a fresh CI runner has to do it each time.
+if [[ "${CI:-}" == "true" ]]; then brew trust --tap "$TAP"; fi
 
 echo "==> brew style"
 brew style --cask "$TAP_CASK"
