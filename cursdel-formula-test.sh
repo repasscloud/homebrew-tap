@@ -24,6 +24,9 @@ brew untap "$TAP" 2>/dev/null || true
 # flaky/order-dependent for macOS-only (on_macos-only) formulae and can
 # reject a perfectly valid formula with "formula requires at least a URL".
 HOMEBREW_DEVELOPER=1 brew tap --custom-remote "$TAP" "$REPO_ROOT"
+# Homebrew refuses to load formulae and casks from an untrusted tap. Locally
+# you trust it once by hand; a fresh CI runner has to do it each time.
+if [[ "${CI:-}" == "true" ]]; then brew trust --tap "$TAP"; fi
 
 echo "==> brew style"
 brew style "$TAP_FORMULA"
