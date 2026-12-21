@@ -1,8 +1,8 @@
 name: promote
 
 # When test.yml passes on a push to dev, open (or reuse) a dev -> main PR and
-# turn on auto-merge. GitHub merges it once main's required checks pass on
-# the PR's head, so a commit that has not passed is never merged.
+# merge it. Branch protection on main requires the smoke checks, so a commit
+# that has not passed them can never be merged.
 on:
   workflow_run:
     workflows: [test]
@@ -57,6 +57,15 @@ jobs:
           fi
           echo "number=$pr" >> "$GITHUB_OUTPUT"
 
-      - name: Enable auto-merge
+      # The PR's head is the tested commit, whose checks have usually already
+      # passed, so GitHub calls it "clean" and refuses to enable auto-merge.
+      # Merge directly then: branch protection on main still rejects it unless
+      # the required checks passed, and --match-head-commit refuses if dev has
+      # moved. Fall back to auto-merge while checks are still pending.
+      - name: Merge, or enable auto-merge
         if: steps.check.outputs.skip != 'true'
-        run: gh pr merge "${{ steps.pr.outputs.number }}" --auto --merge
+        env:
+          PR: ${{ steps.pr.outputs.number }}
+        run: |
+          gh pr merge "$PR" --merge --match-head-commit "$TESTED_SHA" ||
+            gh pr merge "$PR" --auto --merge --match-head-commit "$TESTED_SHA"
