@@ -5,10 +5,13 @@ set -euo pipefail
 FORMULA="cursdel"
 TAP="repasscloud/tap"
 TAP_FORMULA="${TAP}/${FORMULA}"
-TAP_REMOTE_URL="git@github.com:repasscloud/homebrew-tap.git"
+TAP_REMOTE_URL="${TAP_REMOTE_URL:-git@github.com:repasscloud/homebrew-tap.git}"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 restore_tap() {
+  # CI runners are thrown away after the job, and have no SSH key for the
+  # remote, so there is nothing to restore there.
+  if [[ "${CI:-}" == "true" ]]; then return 0; fi
   echo "==> restoring $TAP to normal remote"
   brew untap "$TAP" 2>/dev/null || true
   brew tap "$TAP" "$TAP_REMOTE_URL"
