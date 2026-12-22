@@ -40,4 +40,6 @@ jobs:
           # macOS-only formulae.
           HOMEBREW_DEVELOPER=1 brew tap --custom-remote repasscloud/tap "$GITHUB_WORKSPACE"
           brew trust --tap repasscloud/tap
-          brew style repasscloud/tap
+          # Only the packages: styling the whole tap also reformats shell scripts.
+          tap="$(brew --repository repasscloud/tap)"
+          brew style "$tap"/Formula/*.rb "$tap"/Casks/*.rb
