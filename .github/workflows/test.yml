@@ -35,8 +35,8 @@ jobs:
           - package: telecue
             script: ./telecue-cask-test.sh
           # frk: add back once Formula/frk.rb has the real v0.3.0 sha256.
-          # - package: frk
-          #   script: ./frk-formula-test.sh
+          - package: frk
+            script: ./frk-formula-test.sh
     env:
       HOMEBREW_NO_AUTO_UPDATE: "1"
       HOMEBREW_NO_INSTALL_CLEANUP: "1"
