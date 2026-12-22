@@ -1,7 +1,7 @@
 name: promote
 
 # When test.yml passes on a push to dev, open (or reuse) a dev -> main PR and
-# merge it. Branch protection on main requires the smoke checks, so a commit
+# merge it. Branch protection on main requires the validate check, so a commit
 # that has not passed them can never be merged.
 on:
   workflow_run:
