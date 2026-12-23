@@ -1,9 +1,9 @@
 cask "telecue" do
   arch arm: "aarch64", intel: "x86_64"
 
-  version "0.2.0"
-  sha256 arm:   "e217954822a52e2207dbce6aca28bc43fa70ac66879a01b587338220d3d22402",
-         intel: "bc93c7128886e557e33a8196c55acff9ba10e616724c75bc1bbf08aaefc7eb0b"
+  version "0.3.0"
+  sha256 arm:   "66c39fcb55b4e0c122536ae5e7898ab29f31a81a98d33d069e92256681d324db",
+         intel: "019da89979d1eb494c350794f44326a440395a5e49ab870f08d8731910827fe6"
 
   url "https://github.com/repasscloud/telecue/releases/download/v#{version}/TeleCue-#{version}-#{arch}-apple-darwin.zip"
   name "TeleCue"
@@ -21,6 +21,7 @@ cask "telecue" do
   app "TeleCue.app"
 
   zap trash: [
+    "~/Library/Application Support/com.repasscloud.TeleCue",
     "~/Library/Caches/com.repasscloud.TeleCue",
     "~/Library/Preferences/com.repasscloud.TeleCue.plist",
     "~/Library/Saved Application State/com.repasscloud.TeleCue.savedState",
