@@ -47,6 +47,7 @@ macOS applications, installed with `brew install --cask <application>`.
 | Application | App | Description | Requires |
 | --- | --- | --- | --- |
 | [`telecue`](https://github.com/repasscloud/telecue) | TeleCue.app | Native teleprompter with an always-on-top floating prompter window | macOS 14 Sonoma or later |
+| [`my-little-crm`](https://github.com/repasscloud/my-little-crm) | My Little CRM.app | Private, offline record of who you spoke with and what was said | Apple Silicon Mac; macOS 12 Monterey or later |
 
 ## Repository Structure
 
@@ -57,6 +58,7 @@ homebrew-tap/
 │   ├── cursdel.rb
 │   └── frk.rb
 ├── Casks/
+│   ├── my-little-crm.rb
 │   └── telecue.rb
 ├── validate.sh                # checks every package without installing (used by CI)
 ├── bigdl-formula-test.sh      # local smoke test for each package
@@ -269,7 +271,7 @@ brew style Casks/<application>.rb
 brew audit --cask --strict Casks/<application>.rb
 ```
 
-CI runs on Ubuntu only. On every push to `dev` it runs `brew style` and `./validate.sh`, which downloads each Apple Silicon and Intel artifact and checks its SHA-256, contents and architecture (and the app version for casks). If that passes, `dev` is promoted to `main`. CI does not run the macOS binaries or check what `--version` reports, so test those on a Mac before pushing.
+CI runs on Ubuntu only. On every push to `dev` it runs `brew style` and `./validate.sh`, which downloads each Apple Silicon and (where there is one) Intel artifact and checks its SHA-256, contents and architecture (and the app version for casks). If that passes, `dev` is promoted to `main`. CI does not run the macOS binaries or check what `--version` reports, so test those on a Mac before pushing.
 
 Each package has a smoke-test script at the repository root. It points the tap at your local checkout, runs `brew style`, `brew audit`, install, a version check, `brew test` and uninstall, then restores the tap:
 
