@@ -35,12 +35,13 @@ fetch() {
   esac
 }
 
-# Check that $1 is an executable macOS binary for the architecture in url $2.
+# Check that $1 is an executable macOS binary for the architecture in url $2, or
+# for $3 (aarch64 or x86_64) when the file name doesn't say.
 check_binary() {
   local bin="$1" url="$2" arch info
   [[ -f "$bin" ]] || fail "expected binary not found in $url"
   [[ -x "$bin" ]] || fail "binary is not executable in $url"
-  case "$url" in
+  case "${3:-$url}" in
     *aarch64*) arch="arm64" ;;
     *x86_64*) arch="x86_64" ;;
     *) fail "no architecture in $url" ;;
@@ -76,7 +77,7 @@ validate_formula() {
 }
 
 validate_cask() {
-  local file="$1" name version template app arch sha url dir exe
+  local file="$1" name version template app arch sha url dir exe cpu arches="arm intel"
   name="$(basename "$file" .rb)"
   echo "==> cask $name"
   version="$(sed -nE 's/^ *version "([^"]+)".*/\1/p' "$file")"
@@ -84,8 +85,17 @@ validate_cask() {
   app="$(sed -nE 's/^ *app "([^"]+)".*/\1/p' "$file")"
   [[ -n "$version" && -n "$template" && -n "$app" ]] || fail "cannot read version, url or app from $file"
 
-  for arch in arm intel; do
-    sha="$(sed -nE "s/^.*[[:space:]]$arch:[[:space:]]+\"([0-9a-f]{64})\".*/\1/p" "$file")"
+  # An Apple Silicon-only cask has one sha256, and must tell Homebrew so.
+  if grep -qE '^ *sha256 "' "$file"; then
+    grep -q '^ *depends_on arch: :arm64' "$file" || fail "$file has one sha256 but no depends_on arch: :arm64"
+    arches="arm"
+  fi
+  for arch in $arches; do
+    if [[ "$arches" == arm ]]; then
+      sha="$(sed -nE 's/^ *sha256 "([0-9a-f]{64})".*/\1/p' "$file")"
+    else
+      sha="$(sed -nE "s/^.*[[:space:]]$arch:[[:space:]]+\"([0-9a-f]{64})\".*/\1/p" "$file")"
+    fi
     url="${template//'#{version}'/$version}"
     if [[ "$arch" == arm ]]; then url="${url//'#{arch}'/aarch64}"; else url="${url//'#{arch}'/x86_64}"; fi
     dir="$WORK/$name-$arch"
@@ -105,7 +115,8 @@ with open(cask) as f:
 print(info["CFBundleExecutable"])
 PY
 )" || fail "bundle metadata check failed for $url"
-    check_binary "$dir/$app/Contents/MacOS/$exe" "$url"
+    if [[ "$arch" == arm ]]; then cpu=aarch64; else cpu=x86_64; fi
+    check_binary "$dir/$app/Contents/MacOS/$exe" "$url" "$cpu"
   done
 }
 
