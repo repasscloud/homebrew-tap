@@ -32,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Validate release artifacts
-        run: ./validate.sh
+        run: scripts/validate.sh
       - name: Check Homebrew style
         run: |
           eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
@@ -43,3 +43,22 @@ jobs:
           # Only the packages: styling the whole tap also reformats shell scripts.
           tap="$(brew --repository repasscloud/tap)"
           brew style "$tap"/Formula/*.rb "$tap"/Casks/*.rb
+
+  # Installs and runs every package. Not a required check on main, but promote.yml
+  # waits for this whole workflow, so a failure here also stops a promotion.
+  smoke-test:
+    name: smoke-test
+    # Apple Silicon, which the arm64-only packages need.
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      HOMEBREW_NO_ANALYTICS: "1"
+      # brew audit --online calls the GitHub API; avoid the anonymous rate limit.
+      HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Test formulae
+        run: scripts/formula-test.sh
+      - name: Test casks
+        if: ${{ !cancelled() }}
+        run: scripts/casks-test.sh

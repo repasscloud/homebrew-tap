@@ -3,12 +3,12 @@
 # For each release artifact (Apple Silicon and Intel) it checks the download,
 # the SHA-256, the archive contents and the binary's architecture, plus the app
 # version for casks. It cannot run the macOS binaries, so it does not check what
-# --version reports; the *-test.sh scripts do that on a Mac.
+# --version reports; formula-test.sh and casks-test.sh do that on macOS.
 #
-# Usage: ./validate.sh
+# Usage: scripts/validate.sh
 set -euo pipefail
 
-cd "$(dirname "${BASH_SOURCE[0]}")"
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 

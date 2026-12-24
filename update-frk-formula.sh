@@ -45,4 +45,4 @@ rm -f "$TMP"
 
 echo "Updated Formula/frk.rb to ${VERSION}"
 echo "  sha256: ${SHA}"
-echo "Next: ./frk-formula-test.sh (needs the v${VERSION} release asset to be public)"
+echo "Next: publish the v${VERSION} release asset, then push to dev; CI tests it"
