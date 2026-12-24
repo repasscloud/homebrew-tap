@@ -39,6 +39,7 @@ Command-line tools, installed with `brew install <package>`.
 | [`bigdl`](https://github.com/repasscloud/bigdl) | `bigdl` | Command-line downloader for large files with resumable and multi-part downloads | |
 | [`cursdel`](https://github.com/repasscloud/cursedelete-2) | `cursdel` | Fast, native, cross-platform deletion for files and directory trees | |
 | [`frk`](https://repasscloud.com/products/frk/) | `frk` | Flutter Release Kit: build, deploy and release Flutter apps the same way, from your own machine | Apple Silicon Mac; macOS 14 Sonoma or later; [Flutter](https://docs.flutter.dev/get-started/install) |
+| [`ytpub`](https://github.com/repasscloud/ytpub) | `ytpub` | Upload videos to YouTube from a JSON manifest per episode | macOS or Linux |
 
 ### Casks
 
@@ -56,7 +57,8 @@ homebrew-tap/
 ├── Formula/
 │   ├── bigdl.rb
 │   ├── cursdel.rb
-│   └── frk.rb
+│   ├── frk.rb
+│   └── ytpub.rb
 ├── Casks/
 │   ├── my-little-crm.rb
 │   └── telecue.rb
@@ -65,6 +67,7 @@ homebrew-tap/
 ├── cursdel-formula-test.sh
 ├── frk-formula-test.sh
 ├── telecue-cask-test.sh
+├── ytpub-formula-test.sh
 ├── update-frk-formula.sh      # sets a new frk version and its checksums
 └── README.md
 ```
@@ -194,6 +197,7 @@ All command-line tools in this tap report their version:
 bigdl --version
 cursdel --version
 frk --version
+ytpub --version
 ```
 
 ## Troubleshooting
@@ -271,7 +275,7 @@ brew style Casks/<application>.rb
 brew audit --cask --strict Casks/<application>.rb
 ```
 
-CI runs on Ubuntu only. On every push to `dev` it runs `brew style` and `./validate.sh`, which downloads each Apple Silicon and (where there is one) Intel artifact and checks its SHA-256, contents and architecture (and the app version for casks). If that passes, `dev` is promoted to `main`. CI does not run the macOS binaries or check what `--version` reports, so test those on a Mac before pushing.
+CI runs on Ubuntu only. On every push to `dev` it runs `brew style` and `./validate.sh`, which downloads each Apple Silicon and (where there are any) Intel and Linux artifact and checks its SHA-256, contents and architecture (and the app version for casks). If that passes, `dev` is promoted to `main`. CI does not run the macOS binaries or check what `--version` reports, so test those on a Mac before pushing.
 
 Each package has a smoke-test script at the repository root. It points the tap at your local checkout, runs `brew style`, `brew audit`, install, a version check, `brew test` and uninstall, then restores the tap:
 
@@ -280,6 +284,7 @@ Each package has a smoke-test script at the repository root. It points the tap a
 ./cursdel-formula-test.sh
 ./frk-formula-test.sh
 ./telecue-cask-test.sh
+./ytpub-formula-test.sh
 ```
 
 The scripts download the real release artifacts, so run them after the release is published.
