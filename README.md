@@ -62,12 +62,10 @@ homebrew-tap/
 ├── Casks/
 │   ├── my-little-crm.rb
 │   └── telecue.rb
-├── validate.sh                # checks every package without installing (used by CI)
-├── bigdl-formula-test.sh      # local smoke test for each package
-├── cursdel-formula-test.sh
-├── frk-formula-test.sh
-├── telecue-cask-test.sh
-├── ytpub-formula-test.sh
+├── scripts/                   # run by CI
+│   ├── validate.sh            # checks every package without installing
+│   ├── formula-test.sh        # installs and tests the formulae
+│   └── casks-test.sh          # installs and tests the casks
 ├── update-frk-formula.sh      # sets a new frk version and its checksums
 └── README.md
 ```
@@ -257,9 +255,8 @@ When publishing a new version:
 2. Confirm the release artifacts are downloadable.
 3. Calculate or obtain the SHA-256 checksum for each artifact.
 4. Update the corresponding formula or cask.
-5. Test the package locally.
-6. Run Homebrew style and audit checks.
-7. Commit and push the updated package definition.
+5. Run Homebrew style and audit checks.
+6. Commit and push the updated package definition to `dev`; CI tests it.
 
 Useful checks include:
 
@@ -275,19 +272,19 @@ brew style Casks/<application>.rb
 brew audit --cask --strict Casks/<application>.rb
 ```
 
-CI runs on Ubuntu only. On every push to `dev` it runs `brew style` and `./validate.sh`, which downloads each Apple Silicon and (where there are any) Intel and Linux artifact and checks its SHA-256, contents and architecture (and the app version for casks). If that passes, `dev` is promoted to `main`. CI does not run the macOS binaries or check what `--version` reports, so test those on a Mac before pushing.
+On every push to `dev`, CI runs two jobs. On Ubuntu, `validate` runs `brew style` and `scripts/validate.sh`, which downloads each Apple Silicon and (where there are any) Intel and Linux artifact and checks its SHA-256, contents and architecture (and the app version for casks). On an Apple Silicon macOS runner, `smoke-test` installs, checks and uninstalls every package. If both pass, `dev` is promoted to `main`.
 
-Each package has a smoke-test script at the repository root. It points the tap at your local checkout, runs `brew style`, `brew audit`, install, a version check, `brew test` and uninstall, then restores the tap:
+The smoke tests find packages by themselves: adding a `.rb` file to `Formula/` or `Casks/` is enough, with no test script to write. Each script tests everything in its directory, or only the packages you name:
 
 ```bash
-./bigdl-formula-test.sh
-./cursdel-formula-test.sh
-./frk-formula-test.sh
-./telecue-cask-test.sh
-./ytpub-formula-test.sh
+scripts/formula-test.sh              # every formula
+scripts/formula-test.sh frk bigdl    # only these
+scripts/casks-test.sh telecue
 ```
 
-The scripts download the real release artifacts, so run them after the release is published.
+They are meant for the CI runner, not your own Mac. If one is run on a Mac anyway, it never uses `--zap` and skips anything already installed, so it only removes what it installed itself.
+
+CI downloads the real release artifacts, so push after the release is published.
 
 ### Releasing a new frk version
 
@@ -297,7 +294,7 @@ frk is published for Apple Silicon (`aarch64`) only. Once the signed and notariz
 ./update-frk-formula.sh 0.3.0 path/to/frk-0.3.0-aarch64-apple-darwin.tar.gz
 ```
 
-This sets the version in the download URL and writes the tarball's SHA-256 into `Formula/frk.rb`. Upload the same tarball to the `v0.3.0` GitHub release, then run `./frk-formula-test.sh`.
+This sets the version in the download URL and writes the tarball's SHA-256 into `Formula/frk.rb`. Upload the same tarball to the `v0.3.0` GitHub release, then push the formula to `dev` for CI to test.
 
 After publishing, a clean install should also be tested using the tap:
 
