@@ -39,6 +39,7 @@ Command-line tools, installed with `brew install <package>`.
 | [`bigdl`](https://github.com/repasscloud/bigdl) | `bigdl` | Command-line downloader for large files with resumable and multi-part downloads | |
 | [`cursdel`](https://github.com/repasscloud/cursedelete-2) | `cursdel` | Fast, native, cross-platform deletion for files and directory trees | |
 | [`frk`](https://repasscloud.com/products/frk/) | `frk` | Flutter Release Kit: build, deploy and release Flutter apps the same way, from your own machine | Apple Silicon Mac; macOS 14 Sonoma or later; [Flutter](https://docs.flutter.dev/get-started/install) |
+| [`ytpub`](https://github.com/repasscloud/ytpub) | `ytpub` | Upload videos to YouTube from a JSON manifest per episode | macOS or Linux |
 
 ### Casks
 
@@ -56,7 +57,8 @@ homebrew-tap/
 ├── Formula/
 │   ├── bigdl.rb
 │   ├── cursdel.rb
-│   └── frk.rb
+│   ├── frk.rb
+│   └── ytpub.rb
 ├── Casks/
 │   ├── my-little-crm.rb
 │   └── telecue.rb
@@ -193,6 +195,7 @@ All command-line tools in this tap report their version:
 bigdl --version
 cursdel --version
 frk --version
+ytpub --version
 ```
 
 ## Troubleshooting
@@ -269,7 +272,7 @@ brew style Casks/<application>.rb
 brew audit --cask --strict Casks/<application>.rb
 ```
 
-On every push to `dev`, CI runs two jobs. On Ubuntu, `validate` runs `brew style` and `scripts/validate.sh`, which downloads each Apple Silicon and (where there is one) Intel artifact and checks its SHA-256, contents and architecture (and the app version for casks). On an Apple Silicon macOS runner, `smoke-test` installs, checks and uninstalls every package. If both pass, `dev` is promoted to `main`.
+On every push to `dev`, CI runs two jobs. On Ubuntu, `validate` runs `brew style` and `scripts/validate.sh`, which downloads each Apple Silicon and (where there are any) Intel and Linux artifact and checks its SHA-256, contents and architecture (and the app version for casks). On an Apple Silicon macOS runner, `smoke-test` installs, checks and uninstalls every package. If both pass, `dev` is promoted to `main`.
 
 The smoke tests find packages by themselves: adding a `.rb` file to `Formula/` or `Casks/` is enough, with no test script to write. Each script tests everything in its directory, or only the packages you name:
 

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Validate every formula and cask without installing it, so it runs on Linux.
-# For each release artifact (Apple Silicon and Intel) it checks the download,
+# For each release artifact (macOS and, where there is one, Linux) it checks the download,
 # the SHA-256, the archive contents and the binary's architecture, plus the app
 # version for casks. It cannot run the macOS binaries, so it does not check what
 # --version reports; formula-test.sh and casks-test.sh do that on macOS.
@@ -35,19 +35,22 @@ fetch() {
   esac
 }
 
-# Check that $1 is an executable macOS binary for the architecture in url $2, or
-# for $3 (aarch64 or x86_64) when the file name doesn't say.
+# Check that $1 is an executable binary for the platform in url $2, or for $3
+# (aarch64 or x86_64) when the file name doesn't say. Names may use Rust targets
+# (aarch64-apple-darwin) or .NET ones (osx-arm64, linux-x64).
 check_binary() {
-  local bin="$1" url="$2" arch info
+  local bin="$1" url="$2" format="Mach-O" arch info
   [[ -f "$bin" ]] || fail "expected binary not found in $url"
   [[ -x "$bin" ]] || fail "binary is not executable in $url"
   case "${3:-$url}" in
-    *aarch64*) arch="arm64" ;;
-    *x86_64*) arch="x86_64" ;;
+    *linux-arm64*) format="ELF" arch="aarch64" ;;
+    *linux-x64*) format="ELF" arch="x86-64" ;;
+    *aarch64* | *osx-arm64*) arch="arm64" ;;
+    *x86_64* | *osx-x64*) arch="x86_64" ;;
     *) fail "no architecture in $url" ;;
   esac
   info="$(file -b "$bin")"
-  [[ "$info" == *Mach-O*"$arch"* ]] || fail "expected a Mach-O $arch binary in $url, got: $info"
+  [[ "$info" == *"$format"*"$arch"* ]] || fail "expected a $format $arch binary in $url, got: $info"
 }
 
 validate_formula() {
